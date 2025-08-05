@@ -91,51 +91,88 @@ public class ChatService {
 //                 ]
 //           }
 //        """;
-        RestTemplate restTemplate = new RestTemplate();
-        String url = "https://api.openai.com/v1/chat/completions";
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            String url = "https://api.openai.com/v1/chat/completions";
 
-        ImageUrlChatGptRequest imageUrlChatGptRequest = new ImageUrlChatGptRequest(imageUrl);
-        ContentChatGptRequest content1 = new ContentChatGptRequest("image_url", null, imageUrlChatGptRequest);
-        ContentChatGptRequest content2 = new ContentChatGptRequest("text", "Nội dung của biển số xe này là gì? format: <Biển số xe>", null);
-        List<ContentChatGptRequest> contentList = new ArrayList<>();
-        contentList.add(content1);
-        contentList.add(content2);
-        List<MessagesChatGptRequest> messages = new ArrayList<>();
-        messages.add(new MessagesChatGptRequest("user", contentList));
-        ChatGptRequest requestBody = new ChatGptRequest("gpt-4o-mini", messages);
+            ImageUrlChatGptRequest imageUrlChatGptRequest = new ImageUrlChatGptRequest(imageUrl);
+            ContentChatGptRequest content1 = new ContentChatGptRequest("image_url", null, imageUrlChatGptRequest);
+            ContentChatGptRequest content2 = new ContentChatGptRequest("text", "Nội dung của biển số xe này là gì? format: <Biển số xe>", null);
+            List<ContentChatGptRequest> contentList = new ArrayList<>();
+            contentList.add(content1);
+            contentList.add(content2);
+            List<MessagesChatGptRequest> messages = new ArrayList<>();
+            messages.add(new MessagesChatGptRequest("user", contentList));
+            ChatGptRequest requestBody = new ChatGptRequest("gpt-3.5-turbo", messages); // gpt-3.5-turbo, gpt-4o-mini
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(apiKey);
-        Gson gson = new Gson();
-        HttpEntity<String> request = new HttpEntity<>(gson.toJson(requestBody), headers);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+            Gson gson = new Gson();
+            HttpEntity<String> request = new HttpEntity<>(gson.toJson(requestBody), headers);
 
-        ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-        System.out.println(response.getBody());
-        return response.getBody();
+            ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+            System.out.println(response.getBody());
+            return response.getBody();
+        } catch (Exception e) {
+            return e.getMessage();
+        }
+    }
+
+    public String chatDetectGroq(String imageUrl, String apiKey) {
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            String url = "https://api.groq.com/openai/v1/chat/completions";
+
+            String jsonBody = String.format("""
+                {
+                    "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+                    "messages": [{
+                        "role": "user",
+                        "content": "%s Biển số xe trong ảnh này là gì"
+                    }]
+                }
+            """, imageUrl);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+            Gson gson = new Gson();
+            HttpEntity<String> request = new HttpEntity<>(jsonBody, headers);
+
+            ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+            System.out.println(response.getBody());
+            return response.getBody();
+        } catch (Exception e) {
+            return e.getMessage();
+        }
     }
 
     public String chatChatgpt(String message, String apiKey) {
-        RestTemplate restTemplate = new RestTemplate();
-        String url = "https://api.openai.com/v1/chat/completions";
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            String url = "https://api.openai.com/v1/chat/completions";
 
 
-        ContentChatGptRequest content2 = new ContentChatGptRequest("text", message, null);
-        List<ContentChatGptRequest> contentList = new ArrayList<>();
-        contentList.add(content2);
-        List<MessagesChatGptRequest> messages = new ArrayList<>();
-        messages.add(new MessagesChatGptRequest("user", contentList));
-        ChatGptRequest requestBody = new ChatGptRequest("gpt-4o-mini", messages);
+            ContentChatGptRequest content2 = new ContentChatGptRequest("text", message, null);
+            List<ContentChatGptRequest> contentList = new ArrayList<>();
+            contentList.add(content2);
+            List<MessagesChatGptRequest> messages = new ArrayList<>();
+            messages.add(new MessagesChatGptRequest("user", contentList));
+            ChatGptRequest requestBody = new ChatGptRequest("gpt-4o-mini", messages); // gpt-3.5-turbo, gpt-4o-mini
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(apiKey);
-        Gson gson = new Gson();
-        HttpEntity<String> request = new HttpEntity<>(gson.toJson(requestBody), headers);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(apiKey);
+            Gson gson = new Gson();
+            HttpEntity<String> request = new HttpEntity<>(gson.toJson(requestBody), headers);
 
-        ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
-        System.out.println(response.getBody());
-        return response.getBody();
+            ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+            System.out.println(response.getBody());
+            return response.getBody();
+        } catch (Exception e) {
+            return e.getMessage();
+        }
+
     }
 
     public String chatDetectGemini() {
